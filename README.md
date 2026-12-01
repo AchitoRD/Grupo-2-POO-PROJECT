@@ -5,54 +5,43 @@
 <h1 align="center">UNIPAZ — Venta de Paquetes</h1>
 
 <p align="center">
-  <b>Internet celular (Comcel) y streaming (Netflix) en una app de consola.</b><br/>
-  Java + Programación Orientada a Objetos
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Java-17%2B-2563eb?style=for-the-badge&logo=openjdk&logoColor=white&labelColor=0f1a33" alt="Java"/>
-  <img src="https://img.shields.io/badge/Diagrama-Dia-3b82f6?style=for-the-badge&labelColor=0f1a33" alt="Dia"/>
-  <img src="https://img.shields.io/badge/POO-Grupo%202-1d4ed8?style=for-the-badge&labelColor=0f1a33" alt="POO"/>
+  <b>Programa para vender paquetes de internet celular (Comcel) y streaming (Netflix).</b><br/>
+  Hecho en Java con Programación Orientada a Objetos.
 </p>
 
 ---
 
-## 📋 Qué hace
+## <img src="https://api.iconify.design/solar/document-text-bold-duotone.svg?color=%233b82f6" width="26" height="26" align="absmiddle" alt=""/> ¿De qué trata?
 
-Gestiona la venta de paquetes con un **saldo inicial de $3000** y una **ganancia inicial de $0**. El menú se repite hasta que el usuario elija salir.
+La empresa UNIPAZ necesita un programa para vender paquetes. Empieza con **$3000 de saldo** y **$0 de ganancia**. El menú se repite hasta que el usuario decida salir.
 
-| # | Opción | Descripción |
+## <img src="https://api.iconify.design/solar/list-check-bold-duotone.svg?color=%233b82f6" width="26" height="26" align="absmiddle" alt=""/> Menú
+
+| | Opción | ¿Qué hace? |
 |:-:|---|---|
-| 1 | **Realizar venta** | Elige servicio y paquete, ingresa teléfono (Internet) o código de usuario (Streaming). Si hay saldo: resta el valor, suma a la ganancia y muestra *"Venta realizada exitosamente"*. Si no: *"Saldo insuficiente para realizar la venta"* |
-| 2 | **Recargar saldo** | Suma un monto mayor a 0 al saldo |
-| 3 | **Estado financiero** | Muestra saldo disponible y ganancia acumulada |
-| 4 | **Registro de ventas** | Lista todas las ventas realizadas |
-| 5 | **Salir** | Finaliza el programa |
+| <img src="https://api.iconify.design/solar/cart-large-2-bold-duotone.svg?color=%2360a5fa" width="24" alt=""/> | **1. Vender paquete** | Escoges el servicio y el paquete, pones el teléfono (internet) o el código de usuario (streaming). Si alcanza el saldo, se hace la venta; si no, avisa que el saldo es insuficiente |
+| <img src="https://api.iconify.design/solar/wallet-money-bold-duotone.svg?color=%2360a5fa" width="24" alt=""/> | **2. Recargar saldo** | Le sumas plata al saldo (tiene que ser mayor a 0) |
+| <img src="https://api.iconify.design/solar/chart-2-bold-duotone.svg?color=%2360a5fa" width="24" alt=""/> | **3. Estado financiero** | Muestra el saldo y la ganancia |
+| <img src="https://api.iconify.design/solar/clipboard-list-bold-duotone.svg?color=%2360a5fa" width="24" alt=""/> | **4. Registro de ventas** | Muestra todas las ventas que se han hecho |
+| <img src="https://api.iconify.design/solar/logout-2-bold-duotone.svg?color=%2360a5fa" width="24" alt=""/> | **5. Salir** | Cierra el programa |
 
-## 💲 Precios
+## <img src="https://api.iconify.design/solar/tag-price-bold-duotone.svg?color=%233b82f6" width="26" height="26" align="absmiddle" alt=""/> Precios
 
 | Servicio | 8 días | 15 días | 1 mes |
 |---|:-:|:-:|:-:|
-| 📱 Internet | $120 | $210 | $330 |
-| 🎬 Streaming | $150 | $280 | $400 |
+| Internet | $120 | $210 | $330 |
+| Streaming | $150 | $280 | $400 |
 
-## 🗂️ Repositorio
+## <img src="https://api.iconify.design/solar/folder-with-files-bold-duotone.svg?color=%233b82f6" width="26" height="26" align="absmiddle" alt=""/> Qué hay en el repositorio
 
-```text
-.
-├── diagrama/   # Diagrama hecho en Dia (.dia)
-├── src/        # Código en Java
-└── README.md
-```
+- **Diagrama:** hecho en Dia.
+- **Código:** hecho en Java.
 
-## ▶️ Ejecutar
+## <img src="https://api.iconify.design/solar/play-bold-duotone.svg?color=%233b82f6" width="26" height="26" align="absmiddle" alt=""/> Cómo usarlo
 
-```bash
-javac -d out src/*.java
-java -cp out Main
-```
+Abre el proyecto en NetBeans o IntelliJ y dale en ejecutar.
 
-## 👥 Integrantes — Grupo 2
+## <img src="https://api.iconify.design/solar/users-group-two-rounded-bold-duotone.svg?color=%233b82f6" width="26" height="26" align="absmiddle" alt=""/> Integrantes — Grupo 2
 
 - Ennmanuel Achito Gamboa
 - Freimar David Valencia
@@ -63,4 +52,4 @@ java -cp out Main
 
 ---
 
-<p align="center"><sub>Trabajo de clase — Programación Orientada a Objetos · Hecho con 💙 por el Grupo 2</sub></p>
+<p align="center"><sub>Trabajo de clase — Programación Orientada a Objetos</sub></p>
