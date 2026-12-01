@@ -34,12 +34,32 @@ La empresa UNIPAZ necesita un programa para vender paquetes. Empieza con **$3000
 
 ## <img src="https://api.iconify.design/solar/folder-with-files-bold-duotone.svg?color=%233b82f6" width="26" height="26" align="absmiddle" alt=""/> Qué hay en el repositorio
 
-- **Diagrama:** hecho en Dia.
-- **Código:** hecho en Java.
+```
+Grupo-2-POO-PROJECT/
+├── docs/
+│   └── Grupo_2_software_de_venta_de_paquetes.dia   Diagrama de clases (Dia)
+├── src/
+│   ├── Main.java               Punto de entrada
+│   ├── Sistemaventas.java      Menú, saldo, ganancia y registro de ventas
+│   ├── ServiciosUnipaz.java    Clase padre (abstracta) de los servicios
+│   ├── Internet.java           Hereda de ServiciosUnipaz
+│   ├── Streaming.java          Hereda de ServiciosUnipaz
+│   ├── Paquetes.java           Duración y precio del paquete
+│   └── Venta.java              Datos de cada venta realizada
+├── .gitignore
+└── README.md
+```
 
 ## <img src="https://api.iconify.design/solar/play-bold-duotone.svg?color=%233b82f6" width="26" height="26" align="absmiddle" alt=""/> Cómo usarlo
 
-Abre el proyecto en NetBeans o IntelliJ y dale en ejecutar.
+Abre el proyecto en NetBeans o IntelliJ (carpeta `src`) y ejecuta `Main`.
+
+Por consola:
+
+```bash
+javac -d out src/*.java
+java -cp out Main
+```
 
 ## <img src="https://api.iconify.design/solar/users-group-two-rounded-bold-duotone.svg?color=%233b82f6" width="26" height="26" align="absmiddle" alt=""/> Integrantes — Grupo 2
 
