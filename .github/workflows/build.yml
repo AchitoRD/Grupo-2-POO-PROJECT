@@ -122,9 +122,16 @@ jobs:
           if [ ! -d src-tauri/gen/android ]; then npx tauri android init; fi
 
       # --debug → APK firmada con la clave de depuración: instalable tal cual en el teléfono.
+      # Reintentos: Maven Central a veces responde 429 (rate-limit) en runners compartidos.
       - name: Compilar APK
         working-directory: unipaz-rust
-        run: npx tauri android build --apk --debug --target aarch64
+        run: |
+          for intento in 1 2 3; do
+            if npx tauri android build --apk --debug --target aarch64; then exit 0; fi
+            echo "Intento $intento falló; espero 30s y reintento…"
+            sleep 30
+          done
+          echo "La compilación del APK falló tras 3 intentos"; exit 1
 
       - name: Preparar APK con nombre claro
         run: |

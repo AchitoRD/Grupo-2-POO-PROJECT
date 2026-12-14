@@ -126,6 +126,9 @@ fn restablecer(estado: State<'_, EstadoApp>) -> Result<SistemaVentas, String> {
     Ok(estado.sistema.lock().unwrap().clone())
 }
 
+/// En Android/iOS el punto de entrada lo genera esta macro (la app nativa
+/// carga la librería y llama a `run`); en escritorio entra por main.rs.
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
