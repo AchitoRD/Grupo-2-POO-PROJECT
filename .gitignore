@@ -6,3 +6,17 @@ bin/
 nbproject/
 build/
 dist/
+
+# --- Rust / Tauri (unipaz-rust/) ---
+unipaz-rust/node_modules/
+unipaz-rust/src-tauri/target/
+unipaz-rust/src-tauri/gen/android/.gradle/
+unipaz-rust/src-tauri/gen/android/app/build/
+unipaz-rust/src-tauri/gen/android/build/
+unipaz-rust/.unipaz-datos/
+*.AppImage
+*.deb
+*.msi
+*-setup.exe
+*.apk
+release-local/

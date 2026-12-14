@@ -1,0 +1,19 @@
+[package]
+name = "unipaz-app"
+version = "1.0.0"
+description = "UNIPAZ — Venta de paquetes de internet y streaming (Grupo 2, POO)"
+authors = ["Grupo 2 — UNIPAZ"]
+edition = "2021"
+
+[lib]
+name = "unipaz_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = "0.4"

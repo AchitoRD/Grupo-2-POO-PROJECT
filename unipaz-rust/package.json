@@ -1,0 +1,22 @@
+{
+  "name": "unipaz-rust",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UNIPAZ — Venta de paquetes (Rust + Tauri). Un solo código para Windows (.exe), Linux (AppImage) y Android (APK).",
+  "scripts": {
+    "dev:ui": "serve ui -l 1420",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "build:appimage": "tauri build --bundles appimage,deb",
+    "build:windows": "tauri build --bundles nsis,msi",
+    "android:init": "tauri android init",
+    "android:build": "tauri android build --apk --debug --target aarch64"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "serve": "^14.2.4"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2"
+  }
+}

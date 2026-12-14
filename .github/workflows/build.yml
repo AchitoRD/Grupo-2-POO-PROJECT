@@ -1,0 +1,158 @@
+name: Build UNIPAZ (Rust · Tauri)
+
+# Un solo código (unipaz-rust/) genera los tres instalables:
+#   Linux   → .AppImage (+ .deb)
+#   Windows → .exe (instalador NSIS) + .msi
+#   Android → .apk (debug, instalable en el teléfono)
+# Al pushear un tag v* se crea además una Release de GitHub con todo.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  desktop:
+    name: Desktop (${{ matrix.platform }})
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ubuntu-24.04
+            bundles: appimage,deb
+            label: linux
+          - platform: windows-latest
+            bundles: nsis,msi
+            label: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: unipaz-rust/package-lock.json
+
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Dependencias Linux (WebKitGTK)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev librsvg2-dev patchelf libayatana-appindicator3-dev
+
+      - name: Instalar dependencias JS
+        working-directory: unipaz-rust
+        run: npm ci
+
+      - name: Compilar con Tauri (.AppImage/.deb o .exe/.msi)
+        working-directory: unipaz-rust
+        run: npx tauri build --bundles ${{ matrix.bundles }}
+
+      - name: Subir instalables
+        uses: actions/upload-artifact@v4
+        with:
+          name: unipaz-${{ matrix.label }}
+          path: unipaz-rust/src-tauri/target/release/bundle/**/*
+          if-no-files-found: error
+
+  android:
+    name: Android (APK)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: unipaz-rust/package-lock.json
+
+      - name: Instalar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar Android SDK + NDK
+        uses: android-actions/setup-android@v3
+      - name: SDK 35 + NDK 27
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          NDK_VERSION=27.2.12479018
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
+          sdkmanager --sdk_root="$SDK_ROOT" "platforms;android-35" "build-tools;35.0.0" "ndk;$NDK_VERSION"
+          echo "NDK_HOME=$SDK_ROOT/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Instalar Rust (target Android)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Instalar dependencias JS
+        working-directory: unipaz-rust
+        run: npm ci
+
+      - name: Generar proyecto Android (si falta)
+        working-directory: unipaz-rust
+        run: |
+          if [ ! -d src-tauri/gen/android ]; then npx tauri android init; fi
+
+      # --debug → APK firmada con la clave de depuración: instalable tal cual en el teléfono.
+      - name: Compilar APK
+        working-directory: unipaz-rust
+        run: npx tauri android build --apk --debug --target aarch64
+
+      - name: Preparar APK con nombre claro
+        run: |
+          mkdir -p dist
+          APK=$(find unipaz-rust/src-tauri/gen/android -name "*.apk" | head -n 1)
+          echo "APK encontrada: $APK"
+          cp "$APK" dist/UNIPAZ-1.0.0-android.apk
+          ls -lh dist/
+
+      - name: Subir APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: unipaz-android
+          path: dist/UNIPAZ-1.0.0-android.apk
+          if-no-files-found: error
+
+  release:
+    name: Release (tag v*)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [desktop, android]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Bajar todos los artefactos
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Crear Release con .exe · AppImage · APK
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/**/*.AppImage
+            artifacts/**/*.deb
+            artifacts/**/*.exe
+            artifacts/**/*.msi
+            artifacts/**/*.apk

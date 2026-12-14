@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UNIPAZ — Venta de paquetes</title>
+<meta name="description" content="UNIPAZ: vende paquetes de internet y streaming, recarga saldo y consulta ventas. Rust + Tauri.">
+<link rel="icon" href="./assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+
+<!-- ====== NAV (lateral en escritorio · barra inferior en móvil) ====== -->
+<nav class="rail" aria-label="Menú principal">
+  <div class="rail-logo" aria-hidden="true">
+    <span class="rail-mark">U</span><span class="rail-name">UNIPAZ</span>
+  </div>
+  <div class="rail-items" role="tablist">
+    <button type="button" class="nav-item is-active" data-view="ini" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Inicio</span>
+    </button>
+    <button type="button" class="nav-item" data-view="ven" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg><span>Vender</span>
+    </button>
+    <button type="button" class="nav-item" data-view="rec" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 012 2v10H3V5h13M16 14h1"/></svg><span>Recargar</span>
+    </button>
+    <button type="button" class="nav-item" data-view="his" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg><span>Ventas</span>
+    </button>
+    <button type="button" class="nav-item" data-view="bd" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><span>Datos</span>
+    </button>
+    <button type="button" class="nav-item" data-view="per" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-8 15-8 16 0"/></svg><span>Perfil</span>
+    </button>
+  </div>
+  <div class="rail-foot">Grupo 2 · POO</div>
+</nav>
+
+<main>
+  <header class="topbar">
+    <span class="avatar" id="avatarTx">EA</span>
+    <div class="topbar-txt">
+      <b id="saludo">Hola, Ennmanuel</b>
+      <small><span class="dot-live"></span>Caja UNIPAZ abierta</small>
+    </div>
+    <button type="button" class="bell" id="btnNotif" aria-label="Notificaciones">
+      <svg viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg>
+      <span class="bell-badge" id="bellBadge"></span>
+    </button>
+  </header>
+
+  <!-- ====== INICIO ====== -->
+  <section id="ini" class="view is-active">
+    <div class="grid-hero">
+      <article class="hero">
+        <div class="hero-top">
+          <span>Saldo disponible</span>
+          <span class="hero-chip" aria-hidden="true"></span>
+        </div>
+        <div class="hero-balance" id="heroSaldo">$0</div>
+        <p class="hero-sub" id="heroSub">Para vender paquetes</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-light" data-goto="rec">
+            <svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 012 2v10H3V5h13M16 14h1"/></svg> Recargar saldo
+          </button>
+          <button type="button" class="btn btn-ghost-lime" data-goto="ven">Vender paquete</button>
+        </div>
+        <div class="hero-warn" id="heroWarn" hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v4M12 18h.01"/></svg>
+          <span>Saldo bajo: recarga pronto para no quedarte sin vender.</span>
+        </div>
+      </article>
+
+      <article class="card stats">
+        <div class="stat-row">
+          <span class="tile lime"><svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 012 2v10H3V5h13M16 14h1"/></svg></span>
+          <div><small>Ganancia acumulada</small><b id="statGanancia">$0</b></div>
+          <span class="trend" id="trendGanancia">▲ hoy</span>
+        </div>
+        <div class="stat-row">
+          <span class="tile pink"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg></span>
+          <div><small>Paquetes vendidos</small><b id="statVentas">0</b></div>
+          <span class="trend" id="trendVentas">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="tile violet"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+          <div><small>Ticket promedio</small><b id="statTicket">$0</b></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" data-goto="ven">Vender paquete</button>
+      </article>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h2>Ventas por duración</h2>
+        <article class="card chart-card">
+          <div class="chart" id="chart" role="img" aria-label="Gráfico de ventas por duración"></div>
+          <p class="mu small" id="chartNote">Se actualiza con cada venta.</p>
+        </article>
+      </div>
+      <div>
+        <div class="h2-row"><h2>Últimas ventas</h2><button type="button" class="linklike" data-goto="his">Ver todas →</button></div>
+        <article class="card list" id="ultimasVentas"></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== VENDER ====== -->
+  <section id="ven" class="view">
+    <h1>Vender paquete</h1>
+    <form id="saleForm" novalidate>
+      <div class="sale-left">
+        <h2>Servicio</h2>
+        <div class="opts opts-2" id="optsServicio" role="radiogroup" aria-label="Servicio">
+          <button type="button" class="opt is-selected" data-service="internet" role="radio" aria-checked="true">
+            <svg viewBox="0 0 24 24"><path d="M2 9c6-6 14-6 20 0M5 13c4-4 10-4 14 0M9 17c2-2 4-2 6 0M12 20h.01"/></svg>
+            <b>Internet</b><small>Internet celular · Comcel</small>
+          </button>
+          <button type="button" class="opt" data-service="streaming" role="radio" aria-checked="false">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 9l5 3-5 3z"/></svg>
+            <b>Streaming</b><small>Netflix y más</small>
+          </button>
+        </div>
+
+        <h2>Elige el plan</h2>
+        <div class="opts opts-3" id="optsPlan" role="radiogroup" aria-label="Plan"></div>
+
+        <h2>Cantidad</h2>
+        <div class="qty-row">
+          <div class="opts opts-qty" id="optsQty" role="radiogroup" aria-label="Cantidad"></div>
+          <div class="stepper" aria-label="Ajustar cantidad">
+            <button type="button" id="qtyMinus" aria-label="Quitar uno">−</button>
+            <output id="qtyOut">1</output>
+            <button type="button" id="qtyPlus" aria-label="Agregar uno">+</button>
+          </div>
+        </div>
+
+        <h2 id="clienteLabel">Cliente · teléfono</h2>
+        <input class="field" id="cliente" inputmode="text" autocomplete="off"
+               placeholder="Teléfono de 10 dígitos" aria-describedby="clienteHelp">
+        <small class="mu" id="clienteHelp">10 dígitos, sin espacios ni guiones.</small>
+        <p class="field-error" id="clienteError" hidden></p>
+      </div>
+
+      <aside class="pay" aria-live="polite">
+        <span class="pay-kicker">Total a cobrar</span>
+        <div class="pay-total" id="payTotal">$120</div>
+        <dl class="pay-lines">
+          <div><dt id="payConcepto">Internet · 8 días</dt><dd id="payUnitario">$120</dd></div>
+          <div><dt>Cantidad</dt><dd id="payCantidad">× 1</dd></div>
+          <div><dt>Saldo actual</dt><dd id="paySaldo">$0</dd></div>
+          <div class="pay-after"><dt>Saldo después de la venta</dt><dd id="payDespues">$0</dd></div>
+        </dl>
+        <p class="warn" id="payWarn" hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v4M12 18h.01"/></svg>
+          <span>Saldo insuficiente. Baja la cantidad o recarga.</span>
+        </p>
+        <button type="submit" class="btn btn-lime btn-block" id="btnConfirmar">
+          <svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg> Confirmar venta
+        </button>
+        <small class="pay-note">El precio se descuenta del saldo y suma a la ganancia.</small>
+      </aside>
+    </form>
+  </section>
+
+  <!-- ====== RECARGAR ====== -->
+  <section id="rec" class="view">
+    <h1>Recargar saldo</h1>
+    <div class="narrow">
+      <article class="card">
+        <h2 class="mt0">Monto rápido</h2>
+        <div class="opts opts-3" id="optsMonto" role="radiogroup" aria-label="Monto rápido"></div>
+        <h2>Otro monto</h2>
+        <div class="_money">
+          <span>$</span>
+          <input class="field" id="montoCustom" type="number" min="1" step="1" inputmode="numeric" placeholder="Mayor a 0" aria-label="Otro monto">
+        </div>
+        <p class="field-error" id="montoError" hidden>El monto debe ser mayor a 0.</p>
+        <dl class="pay-lines light">
+          <div><dt>Saldo actual</dt><dd id="recSaldo">$0</dd></div>
+          <div><dt>Saldo después de recargar</dt><dd id="recDespues">$0</dd></div>
+        </dl>
+        <button type="button" class="btn btn-primary btn-block" id="btnRecargar">
+          <svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 012 2v10H3V5h13M16 14h1M12 9v6M9 12h6"/></svg>
+          Recargar saldo
+        </button>
+      </article>
+      <div>
+        <h2>Recargas recientes</h2>
+        <article class="card list" id="ultimasRecargas"></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== VENTAS ====== -->
+  <section id="his" class="view">
+    <h1>Registro de ventas</h1>
+    <div class="search-row">
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input class="field" id="buscar" type="search" placeholder="Buscar teléfono o usuario…" aria-label="Buscar ventas">
+      </div>
+      <div class="chips" id="filtroServicio" role="group" aria-label="Filtrar por servicio">
+        <button type="button" class="chip is-selected" data-f="todos">Todos</button>
+        <button type="button" class="chip" data-f="Internet">Internet</button>
+        <button type="button" class="chip" data-f="Streaming">Streaming</button>
+      </div>
+    </div>
+    <div id="historial"></div>
+  </section>
+
+  <!-- ====== DATOS ====== -->
+  <section id="bd" class="view">
+    <h1>Datos en este dispositivo</h1>
+    <div class="grid-2">
+      <article class="card">
+        <div class="stat-row">
+          <span class="tile lime"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg></span>
+          <div><b>unipaz.json</b><small id="dbMeta">Guardado automáticamente tras cada movimiento</small></div>
+          <b id="dbSize">—</b>
+        </div>
+        <p class="mu small">Tus ventas, recargas y perfil se guardan en tu equipo (en la carpeta de datos de la app). Sin cuenta y sin internet.</p>
+        <button type="button" class="btn btn-primary btn-block" id="btnRespaldo">
+          <svg viewBox="0 0 24 24"><path d="M12 3v13m-6-5l6 6 6-6M4 21h16"/></svg> Crear respaldo (JSON)
+        </button>
+        <button type="button" class="btn btn-danger-ghost btn-block" id="btnRestablecer">Restablecer datos de demo</button>
+      </article>
+      <article class="card list">
+        <div class="stat-row"><span class="tile"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg></span><div><b>Ventas</b><small>Historial de paquetes</small></div><b id="bdVentas">0</b></div>
+        <div class="stat-row"><span class="tile pink"><svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 012 2v10H3V5h13M16 14h1"/></svg></span><div><b>Recargas</b><small>Entradas de saldo</small></div><b id="bdRecargas">0</b></div>
+        <div class="stat-row"><span class="tile violet"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-8 15-8 16 0"/></svg></span><div><b>Perfil</b><small>Datos del vendedor</small></div><b>1</b></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ====== PERFIL ====== -->
+  <section id="per" class="view">
+    <h1>Mi perfil</h1>
+    <div class="grid-2">
+      <article class="card">
+        <div class="profile-head">
+          <span class="avatar avatar-lg" id="avatarTx2">EA</span>
+          <div><b id="perfilNombre">Ennmanuel Achito</b><small class="mu">Vendedor · Grupo 2</small></div>
+        </div>
+        <label class="flabel" for="perfilInput">Nombre visible</label>
+        <input class="field" id="perfilInput" value="Ennmanuel Achito" aria-label="Nombre visible">
+        <button type="button" class="btn btn-primary btn-block mt" id="btnGuardarPerfil">Guardar cambios</button>
+        <hr class="sep">
+        <label class="switch-row"><span>Notificar cada venta</span><input type="checkbox" id="swNotifVenta" checked></label>
+        <label class="switch-row"><span>Avisar saldo bajo</span><input type="checkbox" id="swSaldoBajo" checked></label>
+      </article>
+      <article class="card">
+        <h2 class="mt0">Equipo · Grupo 2</h2>
+        <div id="equipo" class="list"></div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="foot">UNIPAZ · Rust + Tauri — Windows · Linux · Android &nbsp;·&nbsp; Trabajo de clase POO</footer>
+</main>
+
+<!-- ====== DIÁLOGOS ====== -->
+<dialog id="dlgNotif" aria-label="Notificaciones">
+  <div class="dlg-head"><h1>Notificaciones</h1><button type="button" class="icon-btn" data-close aria-label="Cerrar">✕</button></div>
+  <div id="notifList" class="list"></div>
+</dialog>
+
+<dialog id="dlgOk" class="ok" aria-label="Confirmación">
+  <span class="ok-badge"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg></span>
+  <h1 id="okTitle">Listo</h1>
+  <p class="mu" id="okText"></p>
+  <button type="button" class="btn btn-primary" data-close>Listo</button>
+</dialog>
+
+<dialog id="dlgConfirm" aria-label="Confirmar">
+  <h1 id="confirmTitle">¿Seguro?</h1>
+  <p class="mu" id="confirmText"></p>
+  <div class="dlg-actions">
+    <button type="button" class="btn btn-soft" data-close>Cancelar</button>
+    <button type="button" class="btn btn-danger" id="btnConfirmDialog">Sí, continuar</button>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script type="module" src="./assets/app.js"></script>
+</body>
+</html>
