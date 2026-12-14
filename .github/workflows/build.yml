@@ -89,17 +89,23 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Instalar Android SDK + NDK
-        uses: android-actions/setup-android@v3
-      - name: SDK 35 + NDK 27
+      # Sin setup-android@v3: esa action instala el paquete obsoleto "tools"
+      # (ya no existe en los repos actuales y sdkmanager sale con error).
+      # El runner ya trae cmdline-tools; instalamos solo lo necesario.
+      - name: Instalar Android SDK 35/34 + NDK 27
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f | sort | tail -n 1)
+          echo "sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
+            "platform-tools" \
+            "platforms;android-35" "platforms;android-34" \
+            "build-tools;35.0.0" "build-tools;34.0.0" \
+            "ndk;27.2.12479018"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          NDK_VERSION=27.2.12479018
-          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
-          sdkmanager --sdk_root="$SDK_ROOT" "platforms;android-35" "build-tools;35.0.0" "ndk;$NDK_VERSION"
-          echo "NDK_HOME=$SDK_ROOT/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - name: Instalar Rust (target Android)
         uses: dtolnay/rust-toolchain@stable
