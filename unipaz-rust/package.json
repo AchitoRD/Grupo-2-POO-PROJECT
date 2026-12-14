@@ -4,6 +4,7 @@
   "private": true,
   "description": "UNIPAZ — Venta de paquetes (Rust + Tauri). Un solo código para Windows (.exe), Linux (AppImage) y Android (APK).",
   "scripts": {
+    "tauri": "tauri",
     "dev:ui": "serve ui -l 1420",
     "dev": "tauri dev",
     "build": "tauri build",
